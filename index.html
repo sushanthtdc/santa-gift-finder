@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Santa Gift Finder</title>
-<meta name="claude:search" content="A mobile gift finder for Christmas, Secret Santa and New Year. Swipe right to a dark filter screen, pick words that describe a friend (vibe, colours, field, hobbies, budget), press OK and swipe left through 101 Amazon.in gift picks in 14 categories (Hot Wheels specials, RC and drones, viral, crazy, skin care, for him, for her and more), each shown as a sticker on a green-and-white gift box. Each gift opens an animated popup with a wishlist heart and an Amazon button, and a cart menu keeps the wishlist and recently opened gifts.">
+<meta name="claude:search" content="A mobile gift finder for Christmas, Secret Santa and New Year. Swipe right to a dark filter screen, pick words that describe a friend (vibe, colours, field, hobbies, budget), press OK and swipe left through 124 Amazon.in gift picks in 24 categories (audiophile IEMs, content creator kit, desk setup, lighting and neon, prints and stickers, keychains, handbags, merch and Snoopy, collectables, Korean skin care, skin care combos, RC drift cars, Hot Wheels and more), each category marked with its own icon. Each gift opens an animated popup with a wishlist heart and an Amazon button, and a cart menu keeps the wishlist and recently opened gifts.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=DM+Serif+Display&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
    IDEA: every gift is a wrapped present; the product sits on the lid as a die-cut sticker.
    PICTURE: Magnific green-and-white gift box art per product, gift-box banner, clear mint winter ground.
    COLOUR and TYPE: pine green + white, ink, one warm gold for highlights; DM Serif Display titles, Manrope UI.
-   LAYOUT: one horizontal rail — dark filter screen left, hero, 101 gift cards, end card; header + dock fixed. */
+   LAYOUT: one horizontal rail — dark filter screen left, hero, 124 gift cards, end card; header + dock fixed. */
 :root{color-scheme:light;--pine:#0F5132;--pine2:#17694A;--mint:#E7F3EC;--ink:#0E1A14;--mute:#5B6B62;--line:#E3EAE5;--gold:#C9A227;--paper:#FFFFFF;--bg:#EEF6F1}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -121,21 +121,23 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .cats{display:flex;gap:10px;overflow-x:auto;margin:0 -18px;padding:2px 18px 6px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
 .cats::-webkit-scrollbar{display:none}
 .cats button{flex:none;width:86px;scroll-snap-align:start;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px;font:700 12px/1.2 Manrope,system-ui,sans-serif;color:var(--ink);text-align:center}
-.cats img{width:72px;height:72px;border-radius:20px;object-fit:cover;box-shadow:0 0 0 2px #fff,0 4px 12px rgba(15,81,50,.16);transition:box-shadow .2s,transform .2s}
-.cats button[aria-pressed=true] img{box-shadow:0 0 0 3px var(--pine),0 6px 16px rgba(15,81,50,.28);transform:translateY(-2px)}
+.cats .ic{width:72px;height:72px;border-radius:22px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 22%,#fff),0 4px 12px rgba(15,81,50,.10);transition:box-shadow .2s,transform .2s,background .2s,color .2s}
+.cats button[aria-pressed=true] .ic{background:var(--c);color:#fff;box-shadow:0 0 0 3px #fff,0 0 0 5px var(--c),0 6px 16px rgba(15,81,50,.22);transform:translateY(-2px)}
+.cico{display:inline-grid;place-items:center;margin-right:-2px;color:color-mix(in srgb,var(--c) 40%,#fff)}
+.chip[aria-pressed=true] .cico{color:var(--c)}
 .cats button[aria-pressed=true]{color:var(--pine)}
 .cats small{font-weight:600;color:var(--mute);font-size:11px}
 .fine{font-size:13px;color:var(--mute);margin:0}
 </style>
 <section class="panel hero" id="home" aria-labelledby="heroT"><div class="sheetcard">
-  <div class="art"><h1 class="serif" id="heroT">Gifts that get them.</h1><span class="kick" id="kick">101 hand-picked gifts</span></div>
+  <div class="art"><h1 class="serif" id="heroT">Gifts that get them.</h1><span class="kick" id="kick">124 hand-picked gifts</span></div>
   <div class="body">
     <div class="seg" id="occ" role="group" aria-label="Occasion"></div>
     <div class="cats scrolly" id="cats" role="group" aria-label="Shop by category"></div>
     <div class="sum" id="sum" aria-live="polite"></div>
     <div class="hint">
       <button class="l" id="toFind" aria-label="Go to search and filters">← Filters</button>
-      <strong id="cnt">101 gifts</strong>
+      <strong id="cnt">124 gifts</strong>
       <button class="r" id="toGifts" aria-label="Browse gifts">Gifts →</button>
     </div>
     <p class="fine">Swipe right for filters, left for gifts. Prices seen on Amazon.in on 8–9 Dec 2026 and may change.</p>
@@ -150,6 +152,8 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 .tile .no{left:12px;background:rgba(255,255,255,.92);color:var(--pine)}
 .tile .mt{right:12px;background:var(--gold);color:#1d1600}
 .tile .mt:empty{display:none}
+.tile .cb{position:absolute;left:12px;bottom:12px;display:inline-flex;align-items:center;gap:6px;padding:6px 11px 6px 7px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--c);font:800 12px Manrope,system-ui,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.14)}
+.tile .cb b{color:var(--ink);font-weight:800}
 .info{flex:1;padding:14px 16px 14px;display:flex;flex-direction:column;gap:8px}
 .info .br{font-size:12px;font-weight:800;color:var(--pine2);text-transform:uppercase;letter-spacing:.4px}
 .info .nm{font-weight:700;font-size:16px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
@@ -224,36 +228,31 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 {
 const TAG='thegifts03-21', SEEN='8–9 Dec 2026';
 // Products: name, brand, offer price (₹ seen on Amazon.in), ASIN, colour, keywords. Art: assets/g/<ASIN>.jpg (Magnific).
+const CIMG={audio:'assets/c/tech.jpg',creator:'assets/g/B0DR2VV5W2.jpg',desk:'assets/c/tech.jpg',light:'assets/g/B09NRBHC8C.jpg',print:'assets/c/creative.jpg',mini:'assets/c/edc.jpg',bags:'assets/c/her.jpg',merch:'assets/c/toys.jpg',collect:'assets/c/hotwheels.jpg',kbeauty:'assets/c/skin.jpg',skin:'assets/c/skin.jpg',rc:'assets/c/rc.jpg',hotwheels:'assets/c/hotwheels.jpg',viral:'assets/c/viral.jpg',crazy:'assets/c/crazy.jpg',toys:'assets/c/toys.jpg',her:'assets/c/her.jpg',him:'assets/c/him.jpg',edc:'assets/c/edc.jpg',tech:'assets/c/tech.jpg',fancy:'assets/c/fancy.jpg',creative:'assets/c/creative.jpg',cozy:'assets/g/B09NRBHC8C.jpg'};
 const P=[
-['boAt BassHeads 100 Wired Earphones with Mic (Furious Red)','boAt',399,'B07GQD4K6L','red','music student techie minimalist','tech',1],
-['JBL C50HI Wired In-Ear Headphones with Mic (Blue)','JBL',499,'B07JQKR35P','blue','music student business techie','tech',1],
-['Noise Buds N1 Truly Wireless Earbuds, 40H Playtime, Quad Mic ENC (Carbon Black)','Noise',899,'B0CQJWMMG7','black','music gamer techie student fit','tech',1],
-['boAt Airdopes 141 Wireless Earbuds, 42H Playtime, Low Latency (Pure White)','boAt',999,'B09N3ZLB3T','white','music gamer techie student','tech',1],
-['boAt Rockerz 255 Pro+ Bluetooth Neckband, 60H Playback, IPX7 (Navy Blue)','boAt',1299,'B08TTXNZ4Y','blue','music fit traveller techie travel','tech',1],
+['Noise Buds N1 Truly Wireless Earbuds, 40H Playtime, Quad Mic ENC (Carbon Black)','Noise',899,'B0CQJWMMG7','black','music gamer techie student fit','audio',1],
+['boAt Airdopes 141 Wireless Earbuds, 42H Playtime, Low Latency (Pure White)','boAt',999,'B09N3ZLB3T','white','music gamer techie student','audio',1],
+['boAt Rockerz 255 Pro+ Bluetooth Neckband, 60H Playback, IPX7 (Navy Blue)','boAt',1299,'B08TTXNZ4Y','blue','music fit traveller techie travel','audio',1],
 ['All-new Amazon Kindle Paperwhite (16 GB), 7" glare-free display','Amazon',20999,'B0DKTZ6592','black','reader reading smart traveller travel techie minimalist','tech',1],
 ['Brustro Black & White Charcoal Drawing Set, 13 pcs in a metal box','Brustro',455,'B0G8HV6957','black','creative drawing design student','creative',1],
 ['Brustro Artists\' Coloured Pencils Skin Tone Set of 24 + Fabriano Sketch Pad A5','Brustro',999,'B09V2YVM8L','brown','creative drawing design','creative',1],
-['Brustro Artists Sketch Book, A5 Landscape, 156 pages','Brustro',285,'B07RSS64BC','white','creative drawing design student minimalist travel','creative',1],
 ['LEGO Flower Bouquet 10280 Building Kit for adults','LEGO',4438,'B08G4KJGG3','multi','collector creative plants homebody decor puzzles','creative',1],
 ['LEGO Creator Cherry Blossoms 40725 desk décor','LEGO',2887,'B0CFW1NHPC','pink','collector creative plants decor homebody','creative',1],
-['boAt Stone 350 Bluetooth Speaker, 10W, IPX7 (Black)','boAt',1299,'B0CJRWP3YW','black','music homebody traveller travel techie','tech',1],
+['boAt Stone 350 Bluetooth Speaker, 10W, IPX7 (Black)','boAt',1299,'B0CJRWP3YW','black','music homebody traveller travel techie','audio',1],
 ['Noise ColorFit Ultra 4 Smartwatch, 1.96" AMOLED, BT Calling (Jet Black)','Noise',4999,'B0GXB8526M','black','fit techie business smart watches wellness','tech',1],
-['Digitek LED-D6W RGB Portable Mini Video Light for reels & vlogging','Digitek',1149,'B0DR2VV5W2','multi','creator photography photographer techie creative','tech',1],
-['Atomic Habits — James Clear (paperback)','Penguin',539,'1847941834','gold','reader reading smart business student wellness','cozy',1],
+['Digitek LED-D6W RGB Portable Mini Video Light for reels & vlogging','Digitek',1149,'B0DR2VV5W2','multi','creator photography photographer techie creative','creator',1],
 ['Bella Vita Luxury Men Perfume Gift Set, 4 × 20 ml','Bella Vita',549,'B09231NL5H','black','fragrance selfcare business','him',1],
 ['Bella Vita Luxury Women Perfume Gift Set, 4 × 20 ml','Bella Vita',459,'B09232XNTX','pink','fragrance selfcare','her',1],
 ['Exploding Kittens Original card game','Asmodee',1120,'B010TQY7A8','red','games gamer smart homebody','crazy',1],
-['Boldfit Yoga Mat, extra-thick NBR with carry strap (Black)','Boldfit',699,'B0BLSQPPKT','black','fit yoga wellness','cozy',1],
 ['IRIS Ribbed Jar Candle Damask Rose, set of 2','IRIS',272,'B0CP7BY13G','pink','homebody decor selfcare fragrance wellness','cozy',1],
 ['Hot Wheels 10 Cars Gift Pack, assorted die-cast','Hot Wheels',2540,'B000B6MKMO','multi','collector cars gamer','hotwheels',1],
 ['Fujifilm Instax Mini 12 Instant Camera (Pastel Blue)','Fujifilm',7499,'B0BWNZLQ69','blue','photography photographer creative traveller travel creator','viral',1],
 ['InstaCuppa French Press Coffee Maker, 600 ml stainless steel','InstaCuppa',1499,'B01GUXR8VO','silver','coffee foodie homebody business','cozy',1],
 ['Ugaoo Money Plant Marble with self-watering pot','Ugaoo',349,'B07FDC12N8','green','plants plantparent homebody minimalist decor wellness','cozy',1],
 ['Kalimba Thumb Piano, 17 keys (Brown)','Kalimba',899,'B0CN32WPQ1','brown','music creative homebody','creative',1],
-['REFULGIX 3D Moon Lamp, 15 cm, 7 colours, rechargeable','REFULGIX',499,'B09NRBHC8C','white','decor homebody minimalist','viral',1],
+['REFULGIX 3D Moon Lamp, 15 cm, 7 colours, rechargeable','REFULGIX',499,'B09NRBHC8C','white','decor homebody minimalist','light',1],
 ['Casio Vintage A158WA-1Q Digital Unisex Watch (Silver)','Casio',1893,'B000GAYQJ0','silver','watches collector minimalist business','fancy',1],
 ['BCBESTCHESS Wooden Foldable Magnetic Chess Set, 12 × 12 in','BCBESTCHESS',1699,'B01AUWCRXU','brown','smart games puzzles gamer','toys',1],
-['Wildcraft 28 L Laptop Backpack, 4 compartments (Black)','Wildcraft',1325,'B09LRBCXL2','black','traveller travel student business','edc',1],
 ['IRIS Glitter Fragrance Gift Set — diffuser, candles & potpourri','IRIS',1797,'B0BMVRBQ9J','gold','fragrance decor homebody selfcare','her',1],
 ['Hot Wheels Premium Car Culture Nissan 400Z die-cast','Hot Wheels',999,'B0BXFWXDSP','red','collector cars','hotwheels',0],
 ['Hot Wheels Car Culture Toyota Supra 2-Pack','Hot Wheels',999,'B0DMWBV3K2','white','collector cars','hotwheels',0],
@@ -267,44 +266,32 @@ const P=[
 ['Hot Wheels Loop & Launch Track Set','Hot Wheels',1985,'B08QH1HKV9','blue','cars games','hotwheels big',0],
 ['Hot Wheels Triple Loop Track Pack','Hot Wheels',4999,'B0DMW8ZPK5','multi','cars games','hotwheels big',0],
 ['Hot Wheels Dual Loop Dash Track Set','Hot Wheels',3599,'B0CMXS6DHB','blue','cars games','hotwheels big',0],
-['Stunt PRO 360° Remote Control Stunt Car','Generic',420,'B0FYX784NR','multi','cars gamer','rc',0],
 ['Gesture-Watch RC Stunt Car with hand sensor','Generic',2899,'B0FSKVTK6V','black','cars techie gamer','rc',0],
 ['RC Drift Stunt Car, 4WD','Generic',1299,'B0GV1KZBZB','red','cars gamer','rc',0],
-['Mini RC Helicopter with remote','Generic',300,'B0GV3F2ZG3','blue','gamer','rc',0],
-['Army RC Helicopter with lights','Generic',399,'B0HRGT8HT3','green','gamer','rc',0],
-['Hand-Sensor Flying Helicopter toy','EC',280,'B0GYM9C8Q4','multi','gamer','rc',0],
 ['Storio RC 4x4 Drift Stunt Car, 360° rotation','Storio',945,'B0G1H4RVD8','multi','cars gamer','rc',0],
 ['Storio Big Size Rechargeable RC Racing Car','Storio',809,'B0HG22SGFQ','red','cars gamer','rc big',0],
 ['Storio SUV Defender RC Car with real smoke','Storio',899,'B0GG4ZCLQN','black','cars gamer','rc',0],
 ['Storio RC Formula F1 Drift Smoke Car 1:14','Storio',1749,'B0GG4R1KDR','red','cars gamer','rc big',0],
 ['Storio High-Speed RC UTV 4x4 Drift Car, 30 km/h','Storio',1766,'B0HJZ1F9SW','green','cars gamer','rc big',0],
-['Storio 360° Rotating & Rolling Stunt Car (gift box)','Storio',399,'B0HG1YYRYC','red','cars','rc',0],
 ['Skyjet Pro RC Drone with 720p camera, 4 batteries','PLANETTUNES',3999,'B0FVM9D611','blue','photography techie gamer','rc',0],
 ['LEGO Technic McLaren F1 premium racing car bundle','LEGO',9019,'B0F7HNN9C5','gold','collector cars puzzles','toys big',0],
 ['Teddyera Giant Teddy Bear, 5 feet (Creamy)','Teddyera',4999,'B0H3HDYKGT','white','homebody decor','toys big',0],
 ['Funskool Rubik\'s Cube, the original 3x3','Funskool',444,'B09FG5L5ZX','multi','smart puzzles games','toys',0],
-['Funskool Rubik\'s Cube + Othello game combo','Funskool',1039,'B0C8G83TR5','multi','smart puzzles games homebody','toys',0],
 ['Nerf N Series Double Impact Blaster, 12 darts','Nerf',820,'B0F4WRGPFD','blue','gamer games','toys',0],
-['Magnetic Building Tiles, 16-pc STEM set','Generic',579,'B0DVRJ8YJF','multi','creative puzzles','toys',0],
-['Squishmallows 2.5" 6-Pack Plush','Squishmallows',3085,'B0D4F86VY5','pink','collector homebody','toys',0],
+['Squishmallows 2.5" 6-Pack Plush','Squishmallows',3085,'B0D4F86VY5','pink','collector homebody','collect',0],
 ['Minimalist 10% Niacinamide Serum with Zinc, 30 ml','Minimalist',456,'B08F9MF314','white','selfcare wellness','skin',0],
 ['Minimalist Essential Bundle — niacinamide, vitamin C & SPF 50','Minimalist',1007,'B0GMX5QG4F','white','selfcare wellness','skin',0],
-['Laneige Lip Sleeping Mask','Laneige',510,'B0BPC8KG73','pink','selfcare','skin',0],
+['Laneige Lip Sleeping Mask','Laneige',510,'B0BPC8KG73','pink','selfcare','kbeauty',0],
 ['Dot & Key Watermelon Cooling Sunscreen SPF 50+, 80 g','Dot & Key',499,'B0CRHFHJ9X','pink','selfcare travel','skin',0],
-['Cetaphil Gentle Skin Hydrating Face Wash, 236 ml','Cetaphil',644,'B01CCGW4LC','white','selfcare wellness','skin',0],
 ['Plum Bright Start Skincare Gift Set','Plum',762,'B0GVYQFNGT','green','selfcare','skin',0],
-['The Derma Co 1% Hyaluronic Sunscreen Aqua Gel SPF 50','The Derma Co',399,'B095CRM8NF','blue','selfcare','skin',0],
 ['Bath & Body Works Platinum Fine Fragrance Mist','Bath & Body Works',899,'B0FVL7XPG8','silver','fragrance selfcare','skin',0],
-['COSRX Advanced Snail 96 Mucin Power Essence, 100 ml','COSRX',1199,'B00PBX3L7K','white','selfcare wellness','skin',0],
-['Rechargeable Pocket LED Torch with lanyard','Generic',310,'B0GCFTWDXB','black','traveller travel minimalist','edc',0],
+['COSRX Advanced Snail 96 Mucin Power Essence, 100 ml','COSRX',1199,'B00PBX3L7K','white','selfcare wellness','kbeauty',0],
 ['Victorinox Classic SD Swiss Army Knife, walnut wood','Victorinox',3960,'B07WW4V5BC','brown','traveller travel minimalist collector','edc',0],
-['Ambrane 10000 mAh Slim Power Bank, built-in Type-C','Ambrane',1149,'B0DWSQBX9K','multi','techie traveller travel student','edc',0],
-['Parker Vector Camouflage Roller Ball Pen gift set','Parker',307,'B0746N6WML','green','business student minimalist','edc',0],
 ['Stanley Quencher H2.0 Flow State Tumbler, 20 oz','Stanley',6805,'B0GC938T2C','pink','fit traveller coffee wellness','viral',0],
-['Sunset Lamp Projector with remote, 16 colours','Generic',599,'B0989T628X','gold','decor photography creator homebody','viral',0],
-['DesiDiya Astronaut Galaxy Star Projector with timer','DesiDiya',597,'B0DH83Y8RK','white','decor homebody','viral',0],
+['Sunset Lamp Projector with remote, 16 colours','Generic',599,'B0989T628X','gold','decor photography creator homebody','light',0],
+['DesiDiya Astronaut Galaxy Star Projector with timer','DesiDiya',597,'B0DH83Y8RK','white','decor homebody','light',0],
 ['Retro Handheld Game Console, 400 built-in games','Generic',550,'B0F1TW3DX4','multi','gamer games','viral',0],
-['Mini Pocket Thermal Printer, Bluetooth, inkless','Generic',890,'B0CV9XDSYR','blue','creative student design','viral',0],
+['Mini Pocket Thermal Printer, Bluetooth, inkless','Generic',890,'B0CV9XDSYR','blue','creative student design','print',0],
 ['Portable Mini Projector, 4K-supported, Wi-Fi & BT','Generic',3499,'B0FJMJYTCN','white','homebody techie','viral',0],
 ['Diamond Painting Kit for Adults, 12 x 16 in','Generic',1892,'B09V1JT93B','multi','creative design decor','creative',0],
 ['Embroidery Kit for Beginners, floral, all materials','Embroiderymaterial',366,'B09DKJJF2N','pink','creative design','creative',0],
@@ -317,18 +304,86 @@ const P=[
 ['Tommy Hilfiger leather men\'s wallet (black)','Tommy Hilfiger',924,'B07Z9LTCKY','black','business minimalist','him',0],
 ['Philips Selfie Hair Straightener HP8302','Philips',999,'B00TGXJBNE','pink','selfcare','her',0],
 ['Swiss Beauty Festive Makeup Gift Box','Swiss Beauty',627,'B0HCNP1KKH','pink','selfcare creator','her',0],
-['Lavie Women\'s Betula Tote Handbag','Lavie',849,'B0GTVXCX5Z','brown','business traveller travel','her',0],
-['Hair accessories gift set — claw clips & 12 scrunchies','FACPLUS',249,'B0FF3BLXJ6','multi','selfcare student','her',0],
+['Lavie Women\'s Betula Tote Handbag','Lavie',849,'B0GTVXCX5Z','brown','business traveller travel','bags',0],
 ['Engage Vibes Perfume Spray Set for Women, 4 × 25 ml','Engage',348,'B0DNT5G9G7','pink','fragrance selfcare','her',0],
 ['Dancing Cactus talking & singing plush toy','Generic',349,'B0H1F7MF8N','green','homebody','crazy',0],
 ['Rocket Bubble Gun, 32-hole Gatling bubble machine','Generic',399,'B0DDY3GMM9','multi','games','crazy',0],
 ['Desktop Punching Bag with suction base','Bopora',509,'B0H7HK82Z1','red','business fit','crazy',0],
 ['Fidget Toys for Adults, pack of 5','Generic',499,'B0GNNVPLNX','red','business student smart','crazy',0],
 ['Pi Bean Bag XXXL filled, with cushion & footrest','Pi Bean Bags',2149,'B0CD899HRF','black','homebody gamer','crazy big',0],
-['JBL Go 4 Ultra-Portable Bluetooth Speaker','JBL',2999,'B0CX5C6WP3','black','music traveller travel','tech',0]
-].map((r,k)=>{const f=r[6].split(' ');return{id:r[3],n:r[0],b:r[1],p:r[2],a:r[3],c:r[4],t:r[5].split(' '),cat:f[0],big:f.includes('big'),own:!!r[7],img:r[7]?'assets/g/'+r[3]+'.jpg':'assets/c/'+f[0]+'.jpg',k}});
-const CAT=[['hotwheels','Hot Wheels specials','assets/c/hotwheels.jpg'],['rc','RC & drones','assets/c/rc.jpg'],['viral','Viral & trending','assets/c/viral.jpg'],['crazy','Crazy & fun','assets/c/crazy.jpg'],['toys','Toys, big & mini','assets/c/toys.jpg'],['big','Big gifts','assets/c/toys.jpg'],['skin','Skin care & beauty','assets/c/skin.jpg'],['her','For her','assets/c/her.jpg'],['him','For him','assets/c/him.jpg'],['edc','EDC & pocket kit','assets/c/edc.jpg'],['tech','Audio & tech','assets/c/tech.jpg'],['fancy','Fancy & luxe','assets/c/fancy.jpg'],['creative','Creative & DIY','assets/c/creative.jpg'],['cozy','Cozy & home','assets/g/B09NRBHC8C.jpg']];
+['JBL Go 4 Ultra-Portable Bluetooth Speaker','JBL',2999,'B0CX5C6WP3','black','music traveller travel','audio',0],
+['KZ ZSN Pro X In-Ear Monitors with mic (Gold)','KZ',1998,'B0CV45BMPJ','gold','music techie gamer','audio',0],
+['Moondrop CHU II In-Ear Monitors, 10 mm dynamic driver','Moondrop',3915,'B0CB8HHS8V','silver','music techie','audio',0],
+['7Hz Salnotes Zero IEM with mic (Black)','7Hz',2108,'B0BGZSW717','black','music techie student','audio',0],
+['Tangzu Wan\'er S.G 2 In-Ear Monitors','Tangzu',2322,'B0F48FG6WK','multi','music techie','audio',0],
+['BOYA wireless lavalier mic for USB-C phones','BOYA',2499,'B0BN7HC5RV','black','creator photography techie','creator',0],
+['DJI Osmo Mobile 7 phone gimbal stabiliser','DJI',5999,'B07FSS4R16','black','creator photography photographer travel','creator',0],
+['10" ring light with 7 ft tripod stand','Generic',599,'B0HKD136L5','white','creator photography selfcare','creator',0],
+['J&W magnetic 3-in-1 wireless charging stand','J&W',2699,'B0GG4QSH85','white','techie business minimalist','desk',0],
+['Ant Esports MK1300 V2 60% mechanical keyboard (White)','Ant Esports',1506,'B0F193XHFK','white','gamer techie','desk',0],
+['Dyazo world-map extended desk mat','Dyazo',279,'B0CZ7378GS','blue','techie student travel','desk',0],
+['Portronics My Buddy K adjustable laptop stand','Portronics',414,'B00EU6TXC6','silver','techie business student','desk',0],
+['KACA 13" monitor light bar, no-glare','KACA',1399,'B0DP4MRQXG','black','techie gamer business','desk',0],
+['Custom LED neon sign, 2 ft (your name or word)','Generic',1800,'B0CF5FNRPD','pink','decor creator homebody','light',0],
+['Premium LED neon wall sign','Generic',2999,'B0G7GZL58R','multi','decor creator gamer','light',0],
+['Wipro Garnet 5 m smart LED strip light','Wipro',599,'B09FF33TNX','pink','decor gamer homebody','light',0],
+['Philips WiZ 10 W Wi-Fi smart bulb, 16M colours, music sync','Philips',578,'B0866B1P6B','multi','decor techie homebody','light',0],
+['Fujifilm Instax Mini film, 20 shots','Fujifilm',1399,'B0000C73CQ','white','photography creative travel','print',0],
+['Fujifilm Instax Mini monochrome film','Fujifilm',2199,'B01N9ATY6P','black','photography creative','print',0],
+['Aesthetic laptop stickers, 70 pcs waterproof','Generic',189,'B0GR5W4H7C','multi','student creative techie','print',0],
+['Zesta vinyl sticker pack, 50 pcs','Zesta',265,'B0C93L6T1S','multi','student creative','print',0],
+['Wallgasm brown aesthetic room posters, pack of 30','Wallgasm',295,'B0DFWGZN2L','brown','decor student','print',0],
+['Pink collection wall-collage posters, set of 30','Generic',269,'B0CP4F44Q9','pink','decor student','print',0],
+['ELBME colour-wheel alloy keychain','ELBME',1289,'B0FJM1HKFD','multi','creative design drawing','mini',0],
+['ELBME triadic colour-wheel keychain','ELBME',1279,'B0GL76MXMZ','multi','creative design','mini',0],
+['Mini handheld USB rechargeable pocket fan','Generic',350,'B0HN2NZ8DV','blue','travel student','mini',0],
+['Miraggio Risa top-handle satchel with sling strap','Miraggio',2249,'B09Q674FQ3','brown','business travel','bags',0],
+['Miraggio Simone saddle shoulder bag (Black)','Miraggio',2169,'B09H7RK5XP','black','business','bags',0],
+['Caprese Splash large tote (Fuchsia)','Caprese',1239,'B0DRL9DWFN','pink','travel student','bags',0],
+['Caprese Checker medium tote (Fuchsia)','Caprese',999,'B0DR8Q8GXL','pink','student business','bags',0],
+['Aurora Peanuts 8" 75th Anniversary Snoopy plush (official)','Aurora',3769,'B0DS6L7J2H','white','collector homebody','merch',0],
+['Starbucks × Peanuts Snoopy reusable cup, 473 ml','Starbucks',4600,'B0F2SD4R2D','white','coffee collector','merch',0],
+['The Souled Store official F.R.I.E.N.D.S "The Gang" tee (women)','The Souled Store',499,'B0DHPT6136','white','collector','merch',0],
+['The Souled Store official F.R.I.E.N.D.S oversized tee (men)','The Souled Store',949,'B0BCCZL8NZ','black','collector','merch',0],
+['Funko Pop! One Piece Snake-Man Luffy','Funko',2634,'B09YSZ6BB7','multi','collector gamer','collect',0],
+['Funko Pop! One Piece Luffy in Kimono','Funko',3705,'B08FMPGD93','red','collector','collect',0],
+['Beauty of Joseon Relief Sun Rice + Probiotics SPF 50+','Beauty of Joseon',1200,'B09JVNZVH3','white','selfcare travel','kbeauty',0],
+['Anua Heartleaf 77% Soothing Toner, 250 ml','Anua',1639,'B08CMS8P67','green','selfcare wellness','kbeauty',0],
+['SKIN1004 Madagascar Centella Ampoule, 100 ml','SKIN1004',1537,'B06Y15D1LH','white','selfcare wellness','kbeauty',0],
+['Foxtale Morning Skincare Kit — cleanser, vit C, moisturiser, SPF 70','Foxtale',1350,'B09YD1NWTZ','pink','selfcare','skin',0],
+['Foxtale Dewy Skin Trio — cleanser, ceramide moisturiser, SPF 50','Foxtale',902,'B09XR27VNL','pink','selfcare','skin',0],
+['Foxtale Hydration Kit — cleanser + ceramide supercream','Foxtale',555,'B09S3VWH4C','pink','selfcare','skin',0],
+['Foxtale On the Glow travel kit with pouch, 4 pcs','Foxtale',674,'B0DP4SHXB7','pink','selfcare travel','skin',0]
+].map((r,k)=>{const f=r[6].split(' ');return{id:r[3],n:r[0],b:r[1],p:r[2],a:r[3],c:r[4],t:r[5].split(' '),cat:f[0],big:f.includes('big'),own:!!r[7],img:r[7]?'assets/g/'+r[3]+'.jpg':CIMG[f[0]],k}});
+const CAT=[
+ ['audio','Audiophile & IEMs','#2F6BFF','<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/>'],
+ ['creator','Content creator','#E5383B','<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/>'],
+ ['desk','Desk setup','#0F5132','<rect x="3" y="4" width="18" height="11" rx="2"/><path d="M8 20h8M12 15v5"/>'],
+ ['light','Lighting & neon','#D99A00','<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z"/>'],
+ ['print','Prints, posters & stickers','#C2408A','<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Z"/><path d="M14 3v6h6"/><path d="M8 14l2.5-2.5L13 14l2-2 2 2"/>'],
+ ['mini','Keychains & mini things','#7A4FD6','<circle cx="8" cy="15" r="5"/><path d="M11.5 11.5 20 3M17 6l2 2M15 8l2 2"/>'],
+ ['bags','Handbags','#8B5A2B','<path d="M5 8h14l-1 12H6Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>'],
+ ['merch','Merch & Snoopy','#1A1A1A','<path d="M8 3 3 6l2 4 2-1v12h10V9l2 1 2-4-5-3a3 3 0 0 1-8 0Z"/>'],
+ ['collect','Collectables','#B8860B','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0Z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'],
+ ['kbeauty','Korean skin care','#E0607E','<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11Z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>'],
+ ['skin','Skin care combos','#1E8A55','<path d="M12 3l1.8 4.7L18.5 9l-4.7 1.8L12 15.5l-1.8-4.7L5.5 9l4.7-1.3Z"/><path d="M18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8Z"/>'],
+ ['rc','RC, drift & drones','#E5383B','<path d="M3 16v-3l2-5h14l2 5v3Z"/><circle cx="7.5" cy="16.5" r="2"/><circle cx="16.5" cy="16.5" r="2"/><path d="M3 13h18"/>'],
+ ['hotwheels','Hot Wheels specials','#F26B1D','<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 4v5M12 15v5M4 12h5M15 12h5"/>'],
+ ['viral','Viral & trending','#E5383B','<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5Z"/>'],
+ ['crazy','Crazy & fun','#7A4FD6','<circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2.5 4 2.5 4-2.5 4-2.5"/><path d="M9 9.5h.01M15 9.5h.01" stroke-width="3"/>'],
+ ['toys','Toys, big & mini','#2F6BFF','<rect x="4" y="10" width="7" height="10" rx="1"/><rect x="13" y="10" width="7" height="10" rx="1"/><rect x="8.5" y="3" width="7" height="7" rx="1"/>'],
+ ['big','Big gifts','#0F5132','<rect x="3" y="9" width="18" height="12" rx="1.5"/><path d="M12 9v12M3 13h18M12 9S9.5 3 7 5s5 4 5 4ZM12 9s2.5-6 5-4-5 4-5 4Z"/>'],
+ ['her','For her','#E0607E','<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/>'],
+ ['him','For him','#1A1A1A','<circle cx="12" cy="12" r="7"/><path d="M12 8v4l2.5 1.5M9 3h6M9 21h6"/>'],
+ ['edc','EDC & multi-utility','#5A6B62','<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L3 18l3 3 6.2-6.2a4 4 0 0 0 5.3-5.3l-2.7 2.7-2.3-.7-.7-2.3Z"/>'],
+ ['tech','Smart tech','#2F6BFF','<rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M11 18h2"/>'],
+ ['fancy','Fancy & luxe','#B8860B','<path d="M6 3h12l3 6-9 12L3 9Z"/><path d="M3 9h18M9 3l3 18M15 3l-3 18"/>'],
+ ['creative','Creative & DIY','#C2408A','<path d="M12 3a9 9 0 0 0 0 18c1.5 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2-1.5h2a4 4 0 0 0 4-4c0-4.4-4-8-9-8Z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/><circle cx="15" cy="7.5" r="1"/>'],
+ ['cozy','Cozy & home','#8B5A2B','<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/>']
+];
+const ico=(c,sz)=>{const d=CAT.find(x=>x[0]===c);return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d?d[3]:''}</svg>`};
 const CATL=Object.fromEntries(CAT.map(c=>[c[0],c[1]]));
+const catCol=c=>(CAT.find(x=>x[0]===c)||[])[2]||'#0F5132';
 const inCat=(p,c)=>c==='big'?p.big:p.cat===c;
 
 const SW={red:'#E5383B',pink:'#F3A6C8',blue:'#2F6BFF',black:'#1A1A1A',white:'#FFFFFF',green:'#1E8A55',gold:'#D4AF37',brown:'#8B5A2B',silver:'#C7CDD3',multi:'conic-gradient(#E5383B,#F5C518,#1E8A55,#2F6BFF,#F3A6C8,#E5383B)'};
@@ -366,7 +421,7 @@ function compute(){
 function okCount(){const n=compute().length;$('#okCount').textContent=n+(n===1?' gift':' gifts')}
 function chipsHTML(){
   let h=`<div class="grp"><h3>Occasion <small>Secret Santa sets a ₹1,000 cap</small></h3><div class="chips">${OCC.map(([id,l])=>`<button class="chip" data-occ="${id}" aria-pressed="${S.occ===id}">${l}</button>`).join('')}</div></div>`;
-  h+=`<div class="grp"><h3>Category <small>Pick one or more</small></h3><div class="chips">${CAT.map(([id,l])=>`<button class="chip" data-cat="${id}" aria-pressed="${S.cat.has(id)}">${l}</button>`).join('')}</div></div>`;
+  h+=`<div class="grp"><h3>Category <small>Pick one or more</small></h3><div class="chips">${CAT.map(([id,l,col])=>`<button class="chip" data-cat="${id}" aria-pressed="${S.cat.has(id)}"><span class="cico" style="--c:${col}">${ico(id,16)}</span>${l}</button>`).join('')}</div></div>`;
   h+=G.map(g=>`<div class="grp"><h3>${g.k} <small>${g.h}</small></h3><div class="chips">${g.c.map(([id,l])=>`<button class="chip" data-tag="${id}" aria-pressed="${S.sel.has(id)}">${g.color?`<span class="dot" style="background:${SW[id]}"></span>`:''}${l}</button>`).join('')}</div></div>`).join('');
   h+=`<div class="grp"><h3>Budget <small>Offer price on Amazon.in</small></h3><div class="chips">${BUD.map(([v,l])=>`<button class="chip" data-bud="${v}" aria-pressed="${S.bud===v}">${l}</button>`).join('')}</div></div>`;
   $('#groups').innerHTML=h; okCount();
@@ -375,7 +430,7 @@ function renderHero(){
   $('#occ').innerHTML=OCC.map(([id,l])=>`<button data-occ="${id}" aria-pressed="${S.occ===id}">${l}</button>`).join('');
   const t={xmas:'Gifts that get them.',santa:'Secret Santa, sorted.',ny:'New year, new favourite thing.'}[S.occ];
   $('#heroT').innerHTML=t.split(' ').map(w=>`<span class="w">${esc(w)}</span>`).join(' ');
-  $('#cats').innerHTML=CAT.map(([id,l,img])=>`<button data-hcat="${id}" aria-pressed="${S.cat.has(id)}"><img src="${img}" alt="" loading="lazy"><span>${l}</span><small>${P.filter(p=>inCat(p,id)).length} gifts</small></button>`).join('');
+  $('#cats').innerHTML=CAT.map(([id,l,col])=>`<button data-hcat="${id}" aria-pressed="${S.cat.has(id)}" style="--c:${col}"><i class="ic">${ico(id,30)}</i><span>${l}</span><small>${P.filter(p=>inCat(p,id)).length} gifts</small></button>`).join('');
   $('#kick').textContent=P.length+' hand-picked gifts · '+(CAT.length)+' categories';
   const chips=[...S.cat].map(id=>`<span class="tagp">${esc(CATL[id])}</span>`).concat([...S.sel].map(id=>`<span class="tagp">${esc(LBL[id]||id)}</span>`));
   if(S.bud) chips.push(`<span class="tagp">${esc(BUD.find(b=>b[0]===S.bud)[1])}</span>`);
@@ -390,7 +445,7 @@ function renderCards(){
     const pct=sel.size?Math.round(m/sel.size*100):0, on=wish.includes(p.id);
     const tags=[...p.t.filter(t=>sel.has(t)),...p.t.filter(t=>!sel.has(t))].slice(0,4).map(t=>`<span class="${sel.has(t)?'on':''}">${esc(LBL[t]||t)}</span>`).join('');
     return `<article class="panel card" data-id="${p.id}" aria-label="${esc(p.n)}, ${inr(p.p)}"><div class="sheetcard">
-      <div class="tile"><img src="${esc(p.img)}" alt="${esc(p.n)} illustration" loading="${k<3?'eager':'lazy'}"><span class="no">${k+1} / ${tot}</span><span class="mt">${pct?pct+'% match':''}</span></div>
+      <div class="tile"><img src="${esc(p.img)}" alt="${esc(p.n)} illustration" loading="${k<3?'eager':'lazy'}"><span class="no">${k+1} / ${tot}</span><span class="mt">${pct?pct+'% match':''}</span><span class="cb" style="--c:${catCol(p.cat)}">${ico(p.cat,18)}<b>${esc(CATL[p.cat])}</b></span></div>
       <div class="info"><span class="br">${p.b==='Generic'?'':esc(p.b)+' · '}${esc(CATL[p.cat])}</span><span class="nm">${esc(p.n)}</span>
       <div class="tags">${tags}</div>
       <div class="row"><span class="price">${inr(p.p)}</span>
@@ -474,7 +529,7 @@ document.addEventListener('click',e=>{
   if(t.matches('.chip')&&A)gs.fromTo(t,{scale:.92},{scale:1,duration:.4,ease:'back.out(3)'});
   if(t.dataset.tag){const id=t.dataset.tag;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);t.setAttribute('aria-pressed',S.sel.has(id));okCount();return}
   if(t.dataset.cat){const id=t.dataset.cat;S.cat.has(id)?S.cat.delete(id):S.cat.add(id);t.setAttribute('aria-pressed',S.cat.has(id));okCount();return}
-  if(t.dataset.hcat){const id=t.dataset.hcat,only=S.cat.size===1&&S.cat.has(id);S.cat.clear();if(!only)S.cat.add(id);if(A)gs.fromTo(t.querySelector('img'),{scale:.85},{scale:1,duration:.5,ease:'back.out(3)'});chipsHTML();refresh();if(!only)setTimeout(()=>{go(rail.querySelector('.card'));setTimeout(cardsIn,250)},180);return}
+  if(t.dataset.hcat){const id=t.dataset.hcat,only=S.cat.size===1&&S.cat.has(id);S.cat.clear();if(!only)S.cat.add(id);if(A)gs.fromTo(t.querySelector('.ic'),{scale:.85},{scale:1,duration:.5,ease:'back.out(3)'});chipsHTML();refresh();if(!only)setTimeout(()=>{go(rail.querySelector('.card'));setTimeout(cardsIn,250)},180);return}
   if(t.dataset.bud!==undefined){S.bud=+t.dataset.bud;$$('[data-bud]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.bud===S.bud));okCount();return}
   if(t.dataset.occ){S.occ=t.dataset.occ;if(S.occ==='santa'&&(!S.bud||S.bud>1000))S.bud=1000;if(t.closest('#occ')){refresh();if(A)gs.from('#heroT .w',{y:18,opacity:0,stagger:.06,duration:.5,ease:'power3.out'})}chipsHTML();renderHero();return}
   if(t.dataset.heart){e.stopPropagation();toggleWish(t.dataset.heart,t.closest('.li')?null:t);if($('#mScrim').classList.contains('show'))renderMenu();return}
