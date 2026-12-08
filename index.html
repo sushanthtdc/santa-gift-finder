@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Santa Gift Finder</title>
+<meta name="claude:search" content="A mobile gift finder for Christmas, Secret Santa and New Year. Swipe right to a black search screen, pick words that describe a friend (vibe, colours, field, hobbies, budget), press OK and swipe left through 30 matching Amazon.in gift picks. Each gift opens a popup with a wishlist heart and an Amazon button, and a cart menu keeps the wishlist and recently opened gifts. Sticker-widget look on a grainy winter sky.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:opsz,wght@9..40,400;9..40,600;9..40,700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, toy-like, festive sticker sheet — fun first, but every price and link exact.
+   IDEA: a phone home screen of widgets and stickers that you swipe like a carousel.
+   PICTURE: Magnific grainy winter sky behind everything, red sticker banner up front, a sticker tile per gift.
+   COLOUR and TYPE: sky blue ground, candy red, hot pink, signal yellow, cobalt; Bagel Fat One / Space Mono / DM Sans.
+   LAYOUT: one horizontal rail — black filter screen on the left, hero, 30 gift cards, end card; dock + cart fixed. */
+:root{color-scheme:light;--ink:#111;--red:#FF2B2B;--pink:#FF5AD9;--yel:#FFF02A;--blue:#1E4BFF;--org:#FF6A13;--paper:#F7F5EF;--glass:rgba(255,255,255,.78);--chk:repeating-conic-gradient(#d9dbe0 0 25%,#eceef2 0 50%) 0 0/14px 14px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow:hidden;background:#9cc7e6}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:#9cc7e6 url(assets/bg-sky.jpg) center/cover no-repeat}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.pill{display:inline-flex;align-items:center;gap:6px;font:700 13px/1 "Space Mono",monospace;text-transform:uppercase;padding:7px 10px;border-radius:9px;background:#fff;border:1.5px solid rgba(0,0,0,.08);white-space:nowrap}
+.disp{font-family:"Bagel Fat One",system-ui;font-weight:400;letter-spacing:.2px;line-height:1.02}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:fixed;inset:0 0 auto 0;z-index:30;display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:max(12px,env(safe-area-inset-top)) 14px 0}
+.brand{display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+.brand .row{display:flex;gap:5px;flex-wrap:wrap}
+.brand .tag{font:700 11px/1 "Space Mono",monospace;padding:5px 7px;border-radius:6px;background:rgba(255,255,255,.7);color:#5a6a7a}
+.pill.hot{background:var(--pink);color:#fff;border-color:transparent}
+.pill.yel{background:var(--yel);border-color:transparent}
+.cartbtn{position:relative;width:52px;height:52px;border-radius:16px;border:0;background:#111;color:#fff;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.cartbtn svg{width:26px;height:26px}
+.badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--yel);color:#111;font:700 12px/22px "Space Mono",monospace;text-align:center}
+.badge:empty{display:none}
+</style>
+<header class="top">
+  <div class="brand" aria-label="Santa Gift Finder">
+    <span class="tag">DEC 2026 · SNOW 1</span>
+    <div class="row"><span class="pill">Always</span><span class="pill">yours</span><span class="pill hot">Santa</span></div>
+    <div class="row"><span class="pill yel">Gift</span><span class="pill">Finder</span></div>
+  </div>
+  <button class="cartbtn" id="cartBtn" aria-label="Open wishlist and recently opened" aria-haspopup="dialog">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2.5l2.2 10.4a1.6 1.6 0 0 0 1.6 1.3h8.1a1.6 1.6 0 0 0 1.6-1.2L21 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+    <span class="badge" id="cartCount"></span>
+  </button>
+</header>
+
+<style>
+.rail{position:fixed;inset:0;display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;padding:118px 7vw 112px;scroll-padding-inline:7vw;scrollbar-width:none;overscroll-behavior-x:contain}
+.rail::-webkit-scrollbar{display:none}
+.panel{flex:none;width:min(86vw,400px);height:100%;scroll-snap-align:center;border-radius:28px;position:relative}
+@media(min-width:900px){.rail{padding-inline:calc(50vw - 200px)}.panel{width:400px}}
+</style>
+<main class="rail" id="rail" tabindex="-1" aria-label="Gift finder, swipe sideways">
+
+<style>
+.find{width:100vw!important;max-width:none;margin-left:-7vw;border-radius:0;background:#0b0b0b url(assets/bg-night.jpg) center/cover;color:#f4f4f4;display:flex;flex-direction:column;margin-top:-118px;height:calc(100% + 230px)}
+@media(min-width:900px){.find{margin-left:calc(200px - 50vw)}}
+.find .scrolly{flex:1;overflow-y:auto;padding:128px max(6vw,18px) 24px;max-width:720px;width:100%;margin:0 auto}
+.find h2{font-size:clamp(34px,9vw,48px);margin:8px 0 6px}
+.find .sub{color:#b8b8b8;margin:0 0 18px;max-width:46ch}
+.srch{display:flex;align-items:center;gap:10px;background:#1b1b1b;border:1.5px solid #333;border-radius:16px;padding:0 14px;height:54px}
+.srch svg{width:20px;height:20px;flex:none;color:#888}
+.srch input{flex:1;background:none;border:0;color:#fff;font:16px "DM Sans";height:100%;outline:none}
+.grp{margin-top:22px}
+.grp h3{display:flex;align-items:baseline;gap:10px;margin:0 0 10px;font:700 13px/1.2 "Space Mono",monospace;text-transform:uppercase;color:var(--yel)}
+.grp h3 small{font:400 13px "DM Sans";text-transform:none;color:#9a9a9a}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #3a3a3a;background:#161616;color:#eee;font:600 15px "DM Sans";display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed=true]{background:var(--yel);color:#111;border-color:var(--yel)}
+.chip .dot{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(255,255,255,.5)}
+.okbar{display:flex;gap:10px;padding:14px max(6vw,18px) calc(104px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b0b0b 30%);max-width:720px;width:100%;margin:0 auto}
+.okbar .clear{height:58px;padding:0 20px;border-radius:18px;border:1.5px solid #444;background:#151515;color:#ddd;font-weight:700}
+.okbar .ok{flex:1;height:58px;border-radius:18px;border:0;background:var(--yel);color:#111;font:400 24px "Bagel Fat One";display:flex;align-items:center;justify-content:center;gap:10px}
+.okbar .ok span{font:700 13px "Space Mono";opacity:.75}
+</style>
+<section class="panel find" id="find" aria-labelledby="findT">
+  <div class="scrolly">
+    <span class="pill" style="background:#222;color:#fff;border-color:#333">Search &amp; filter</span>
+    <h2 class="disp" id="findT">Describe your friend</h2>
+    <p class="sub">Tap every word that fits the person you're gifting. We'll rank the gifts by how many words they match.</p>
+    <label class="srch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search gifts — e.g. coffee, lego, watch" autocomplete="off" aria-label="Search gifts"></label>
+    <div id="groups"></div>
+  </div>
+  <div class="okbar">
+    <button class="clear" id="clearBtn">Clear</button>
+    <button class="ok" id="okBtn">OK <span id="okCount">30 gifts</span></button>
+  </div>
+</section>
+
+<style>
+.hero{background:var(--glass);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 10px 0 rgba(17,17,17,.1)}
+.hero .art{position:relative;flex:none;width:100%;aspect-ratio:1200/672;background:var(--red) url(assets/banner.jpg) center/100% 100% no-repeat}
+.hero .art h1{position:absolute;left:5%;top:8%;bottom:9%;width:41%;margin:0;color:#fff;font-size:clamp(21px,6.6vw,34px);display:flex;align-items:flex-end;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.hero .body{flex:1;overflow-y:auto;padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px}
+.occ{display:flex;gap:6px;flex-wrap:wrap}
+.occ .pill{cursor:pointer;min-height:36px}
+.occ .pill[aria-pressed=true]{background:#111;color:#fff}
+.sum{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}
+.sum .pill{font-size:12px;padding:6px 8px;background:var(--yel);border-color:transparent}
+.sum .none{color:#4b5563;font-size:15px}
+.hint{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-top:auto}
+.hint button{border:0;border-radius:14px;min-height:48px;padding:0 14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.hint .l{background:#111;color:#fff}
+.hint .r{background:var(--blue);color:#fff}
+.fine{font-size:13px;color:#4b5563;margin:0}
+</style>
+<section class="panel hero" id="home" aria-labelledby="heroT">
+  <div class="art"><h1 class="disp" id="heroT">Gifts that get them.</h1></div>
+  <div class="body">
+    <div class="occ" id="occ" role="group" aria-label="Occasion"></div>
+    <div class="sum" id="sum" aria-live="polite"></div>
+    <div class="hint">
+      <button class="l" id="toFind" aria-label="Go to search and filters">← Filters</button>
+      <strong id="cnt" style="font:700 14px 'Space Mono'">30 gifts</strong>
+      <button class="r" id="toGifts" aria-label="Browse gifts">Gifts →</button>
+    </div>
+    <p class="fine">Drag right for search &amp; filters, drag left for gifts. Prices seen on Amazon.in on 8 Dec 2026 — they change, so check before you buy.</p>
+  </div>
+</section>
+
+<style>
+.card{display:flex;flex-direction:column;background:var(--chk);padding:10px;box-shadow:0 10px 0 rgba(17,17,17,.1);border:0;text-align:left}
+.tile{position:relative;flex:1 1 auto;border-radius:20px;display:grid;place-items:center;overflow:hidden;min-height:140px}
+.tile svg.ic{width:56%;max-width:190px;height:auto;filter:drop-shadow(0 0 0 #fff) drop-shadow(3px 4px 0 rgba(0,0,0,.18))}
+.tile img.ph{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);object-fit:contain;background:#fff;border-radius:14px;padding:10px}
+.tile .no{position:absolute;left:12px;top:12px;font:700 13px "Space Mono";background:rgba(255,255,255,.9);color:#111;padding:5px 8px;border-radius:8px}
+.tile .mt{position:absolute;right:12px;top:12px;font:700 13px "Space Mono";background:var(--yel);color:#111;padding:5px 8px;border-radius:8px}
+.tile .mt:empty{display:none}
+.info{background:#fff;border-radius:20px;margin-top:10px;padding:14px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.info .br{font:700 12px "Space Mono";text-transform:uppercase;color:#6b7280}
+.info .nm{font-weight:700;font-size:17px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.info .row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.price{font:400 30px "Bagel Fat One";white-space:nowrap}
+.tags{display:flex;gap:5px;flex-wrap:wrap;max-height:56px;overflow:hidden}
+.tags span{font:700 11px "Space Mono";text-transform:uppercase;padding:4px 6px;border-radius:6px;background:#eef0f3;color:#4b5563}
+.tags span.on{background:var(--yel);color:#111}
+.acts{display:flex;gap:8px}
+.heart{width:48px;height:48px;border-radius:14px;border:1.5px solid #e5e7eb;background:#fff;display:grid;place-items:center;flex:none}
+.heart svg{width:24px;height:24px}
+.heart[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff}
+.open{flex:1;height:48px;border-radius:14px;border:0;background:#111;color:#fff;font-weight:700}
+.end{background:var(--glass);display:flex;flex-direction:column;justify-content:center;gap:14px;padding:26px;box-shadow:0 10px 0 rgba(17,17,17,.1)}
+.end h2{font-size:36px;margin:0}
+.end button{min-height:52px;border-radius:16px;border:0;font-weight:700}
+</style>
+<!-- gift cards render here -->
+</main>
+
+<style>
+.dock{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;display:flex;gap:8px;padding:8px;border-radius:34px;background:var(--red);box-shadow:0 0 0 3px #fff,0 8px 0 rgba(0,0,0,.15)}
+.dock button{height:56px;min-width:64px;border:0;border-radius:24px;display:grid;place-items:center;background:#e9e9ee}
+.dock button svg{width:26px;height:26px}
+.dock .d1{background:var(--pink);color:#fff}
+.dock .d4{background:var(--blue);color:#fff;min-width:110px}
+.dock .d2,.dock .d3{color:#7b7f8a}
+</style>
+<nav class="dock" aria-label="Quick actions">
+  <button class="d1" id="dFind" aria-label="Search and filters"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a3 3 0 0 1 2.6 1.5 3 3 0 0 1 4.2 4.2A3 3 0 0 1 20.3 12a3 3 0 0 1-1.5 2.6 3 3 0 0 1-4.2 4.2A3 3 0 0 1 12 22a3 3 0 0 1-2.6-1.5 3 3 0 0 1-4.2-4.2A3 3 0 0 1 3.7 12a3 3 0 0 1 1.5-2.6 3 3 0 0 1 4.2-4.2A3 3 0 0 1 12 2Zm0 6.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/></svg></button>
+  <button class="d2" id="dLucky" aria-label="Surprise me with a random gift"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 2 4 13.5h6.5L9 22l10-12h-6.6L13.5 2Z"/></svg></button>
+  <button class="d3" id="dWish" aria-label="Open wishlist"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg></button>
+  <button class="d4" id="dNext" aria-label="Next gift"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+</nav>
+
+<style>
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(10,14,22,.45);display:none;align-items:flex-end;justify-content:center}
+.scrim.show{display:flex}
+.sheet{width:min(100%,520px);max-height:92dvh;overflow-y:auto;background:var(--paper);border-radius:28px 28px 0 0;padding:12px 16px max(18px,env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.9,.3,1)}
+@keyframes up{from{transform:translateY(40px);opacity:.4}}
+@media(min-width:600px){.scrim{align-items:center}.sheet{border-radius:28px}}
+.grab{width:44px;height:5px;border-radius:3px;background:#cfd2d8;margin:0 auto 12px}
+.sheet .tile{min-height:220px;aspect-ratio:4/3}
+.sheet h3{margin:14px 0 4px;font-size:21px;line-height:1.25}
+.why{margin:12px 0;padding:12px;border-radius:16px;background:#fff}
+.why b{font:700 12px "Space Mono";text-transform:uppercase;display:block;margin-bottom:8px}
+.buy{display:flex;align-items:center;justify-content:center;gap:8px;height:56px;border-radius:16px;background:var(--org);color:#111;font:400 20px "Bagel Fat One";text-decoration:none;flex:1}
+.x{position:absolute;right:14px;top:14px;width:44px;height:44px;border-radius:14px;border:0;background:rgba(255,255,255,.92);font-size:22px;line-height:1}
+.disc{font-size:13px;color:#6b7280;margin:10px 0 0}
+.menu .tabs{display:flex;gap:6px;background:#e7e8ec;padding:5px;border-radius:16px;margin-bottom:12px}
+.menu .tabs button{flex:1;min-height:44px;border:0;border-radius:12px;background:none;font-weight:700}
+.menu .tabs button[aria-selected=true]{background:#111;color:#fff}
+.li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:16px;background:#fff;margin-bottom:8px}
+.li .mini{width:56px;height:56px;border-radius:12px;display:grid;place-items:center;flex:none}
+.li .mini svg{width:34px;height:34px}
+.li .t{flex:1;font-weight:600;font-size:15px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;background:none;border:0;text-align:left;padding:0}
+.li .p{font:700 14px "Space Mono";white-space:nowrap}
+.li .rm{width:40px;height:40px;border:0;border-radius:12px;background:#f0f1f4;flex:none}
+.empty{padding:28px 10px;text-align:center;color:#6b7280}
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-20px);opacity:0;z-index:60;background:#111;color:#fff;padding:10px 16px;border-radius:14px;font-weight:600;transition:.25s;pointer-events:none}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<div class="scrim" id="pScrim"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="pName" id="pSheet"></div></div>
+<div class="scrim" id="mScrim"><div class="sheet menu" role="dialog" aria-modal="true" aria-label="Wishlist and recently opened" id="mSheet"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-wired" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M20 30c0 12 6 18 12 22M44 30c0 12-6 18-12 22M32 52v8"/><circle cx="20" cy="20" r="9" fill="var(--f)"/><circle cx="44" cy="20" r="9" fill="var(--f)"/></g></symbol>
+<symbol id="i-tws" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="10" y="30" width="44" height="26" rx="11"/><path d="M10 40h44" fill="none"/><path d="M20 26c-5 0-8-3-8-8s4-9 9-9c4 0 6 3 6 6v15h-5z"/><path d="M44 26c5 0 8-3 8-8s-4-9-9-9c-4 0-6 3-6 6v15h5z"/></g></symbol>
+<symbol id="i-neck" viewBox="0 0 64 64"><g fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"><path d="M10 26c0 14 10 22 22 22s22-8 22-22" stroke-width="6"/><path d="M10 26v10M54 26v10"/><circle cx="16" cy="44" r="5" fill="var(--f)"/><circle cx="48" cy="44" r="5" fill="var(--f)"/></g></symbol>
+<symbol id="i-speaker" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2"><rect x="8" y="16" width="48" height="34" rx="12"/><circle cx="24" cy="33" r="8"/><circle cx="44" cy="33" r="5"/><path d="M18 50v6M46 50v6" fill="none"/></g></symbol>
+<symbol id="i-watch" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M22 6h20l2 12H20zM22 58h20l2-12H20z"/><rect x="14" y="16" width="36" height="32" rx="9"/><path d="M32 24v9l6 4" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="i-reader" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2"><rect x="14" y="6" width="36" height="52" rx="6"/><rect x="20" y="13" width="24" height="32" rx="2" fill="#fff"/><path d="M24 21h16M24 27h16M24 33h10" fill="none" stroke-width="2.4"/></g></symbol>
+<symbol id="i-book" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M12 10h32a8 8 0 0 1 8 8v38H20a8 8 0 0 1-8-8z"/><path d="M12 48a8 8 0 0 1 8-8h32" fill="none"/><path d="M24 20h18M24 27h12" fill="none"/></g></symbol>
+<symbol id="i-pencil" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M14 50 44 8l8 6-30 42-10 4z"/><path d="M40 13l8 6M14 50l8 6" fill="none"/></g></symbol>
+<symbol id="i-sketch" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="10" y="12" width="44" height="44" rx="5"/><path d="M18 6v10M26 6v10M34 6v10M42 6v10" fill="none" stroke-linecap="round"/><path d="M18 44c6-12 12 4 18-8s8-4 10-2" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="i-flower" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M32 34v24M32 48c-8 0-12-6-12-10 6 0 12 4 12 10z" fill="none"/><g fill="var(--f)"><circle cx="32" cy="14" r="8"/><circle cx="20" cy="24" r="8"/><circle cx="44" cy="24" r="8"/><circle cx="25" cy="36" r="7"/><circle cx="39" cy="36" r="7"/></g><circle cx="32" cy="26" r="5" fill="#FFF02A"/></g></symbol>
+<symbol id="i-car" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M6 40v-8l8-2 8-10h18l10 10 8 2v8z"/><path d="M24 22h14l6 8H18z" fill="#fff"/><circle cx="18" cy="42" r="6"/><circle cx="46" cy="42" r="6"/></g></symbol>
+<symbol id="i-camera" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2"><rect x="8" y="14" width="48" height="40" rx="10"/><circle cx="32" cy="36" r="11" fill="#fff"/><circle cx="32" cy="36" r="5"/><rect x="40" y="20" width="9" height="6" rx="2"/></g></symbol>
+<symbol id="i-plant" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M32 40V20" fill="none"/><path d="M32 26c-12 0-16-8-16-14 10 0 16 6 16 14zM32 30c10 0 16-6 16-14-10 0-16 6-16 14z" fill="#19B35C"/><path d="M16 40h32l-4 18H20z" fill="var(--f)"/></g></symbol>
+<symbol id="i-candle" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M32 6c5 6 6 10 0 16-6-6-5-10 0-16z" fill="#FFF02A"/><path d="M32 22v6" fill="none"/><rect x="14" y="28" width="36" height="30" rx="8" fill="var(--f)"/><path d="M14 38h36" fill="none"/></g></symbol>
+<symbol id="i-perfume" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="24" y="6" width="16" height="10" rx="3"/><path d="M28 16h8v6h-8z"/><rect x="12" y="22" width="40" height="36" rx="10"/><rect x="22" y="32" width="20" height="14" rx="3" fill="#fff"/></g></symbol>
+<symbol id="i-coffee" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M32 4v12" fill="none" stroke-linecap="round"/><rect x="18" y="12" width="28" height="6" rx="3"/><path d="M16 18h32v32a8 8 0 0 1-8 8H24a8 8 0 0 1-8-8z"/><path d="M48 26h4a6 6 0 0 1 0 12h-4" fill="none"/><path d="M16 32h32" fill="none"/></g></symbol>
+<symbol id="i-mat" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M8 18h34v36H8z"/><circle cx="46" cy="36" r="12"/><circle cx="46" cy="36" r="5" fill="#fff"/></g></symbol>
+<symbol id="i-cards" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="8" y="14" width="28" height="40" rx="5" fill="#fff" transform="rotate(-12 22 34)"/><rect x="28" y="10" width="28" height="40" rx="5" fill="var(--f)" transform="rotate(10 42 30)"/><path d="M40 24l4 8-6 2" fill="none"/></g></symbol>
+<symbol id="i-chess" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><circle cx="32" cy="12" r="6"/><path d="M26 20h12l-3 18h-6zM20 40h24v6H20zM16 50h32v8H16z"/></g></symbol>
+<symbol id="i-bag" viewBox="0 0 64 64"><g fill="var(--f)" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M24 14v-4a8 8 0 0 1 16 0v4" fill="none"/><rect x="12" y="14" width="40" height="44" rx="12"/><rect x="20" y="36" width="24" height="14" rx="4" fill="#fff"/></g></symbol>
+<symbol id="i-moon" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2"><circle cx="32" cy="26" r="20" fill="#FFF6C9"/><circle cx="24" cy="20" r="4" fill="none"/><circle cx="38" cy="32" r="5" fill="none"/><path d="M22 50h20l4 8H18z" fill="var(--f)" stroke-linejoin="round"/></g></symbol>
+<symbol id="i-light" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="10" y="14" width="44" height="30" rx="6" fill="var(--f)"/><rect x="16" y="20" width="32" height="18" rx="3" fill="#fff"/><path d="M32 44v8M22 58h20" fill="none" stroke-linecap="round"/><path d="M10 8l6 6M54 8l-6 6" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="i-kalimba" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><path d="M10 14h44v36a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z" fill="var(--f)"/><circle cx="32" cy="44" r="6" fill="#fff"/><path d="M18 14v18M24 14v22M30 14v24M36 14v24M42 14v22M48 14v18" fill="none" stroke-linecap="round"/></g></symbol>
+<symbol id="i-gift" viewBox="0 0 64 64"><g stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"><rect x="10" y="24" width="44" height="32" rx="4" fill="var(--f)"/><rect x="6" y="16" width="52" height="10" rx="3" fill="var(--f)"/><path d="M32 16v40" fill="none"/><path d="M32 16c-4-10-16-10-14-2 2 4 10 2 14 2zM32 16c4-10 16-10 14-2-2 4-10 2-14 2z" fill="#FFF02A"/></g></symbol>
+</defs>
+</svg>
+
+<script>
+{
+const TAG='thegifts03-21', SEEN='8 Dec 2026';
+// Products: n name, b brand, p offer price (₹, as seen on Amazon.in), a ASIN, c colour, i icon, t keywords.
+// img: Amazon's SiteStripe "Image" link for each ASIN (the photo source Associates may use).
+// Pages hosted on claude.ai cannot load outside images, so there the sticker icon shows instead;
+// on your own site (e.g. Netlify) the real product photo loads. Put any custom URL in IMGS to override one.
+const amzImg=a=>'https://ws-in.amazon-adsystem.com/widgets/q?_encoding=UTF8&MarketPlace=IN&ASIN='+a+'&ServiceVersion=20070822&ID=AsinImage&WS=1&Format=_SL500_&tag='+TAG;
+const IMGS={}; // e.g. IMGS['B07JQKR35P']='https://m.media-amazon.com/images/I/....jpg'
+const P=[
+['boAt BassHeads 100 Wired Earphones with Mic (Furious Red)','boAt',399,'B07GQD4K6L','red','wired','music student techie minimalist'],
+['JBL C50HI Wired In-Ear Headphones with Mic (Blue)','JBL',499,'B07JQKR35P','blue','wired','music student business techie'],
+['Noise Buds N1 Truly Wireless Earbuds, 40H Playtime, Quad Mic ENC (Carbon Black)','Noise',899,'B0CQJWMMG7','black','tws','music gamer techie student fit'],
+['boAt Airdopes 141 Wireless Earbuds, 42H Playtime, Low Latency (Pure White)','boAt',999,'B09N3ZLB3T','white','tws','music gamer techie student'],
+['boAt Rockerz 255 Pro+ Bluetooth Neckband, 60H Playback, IPX7 (Navy Blue)','boAt',1299,'B08TTXNZ4Y','blue','neck','music fit traveller techie travel'],
+['All-new Amazon Kindle Paperwhite (16 GB), 7" glare-free display','Amazon',20999,'B0DKTZ6592','black','reader','reader reading smart traveller travel techie minimalist'],
+['Brustro Black & White Charcoal Drawing Set, 13 pcs in a metal box','Brustro',455,'B0G8HV6957','black','pencil','creative drawing design student'],
+['Brustro Artists\' Coloured Pencils Skin Tone Set of 24 + Fabriano Sketch Pad A5','Brustro',999,'B09V2YVM8L','brown','pencil','creative drawing design'],
+['Brustro Artists Sketch Book, A5 Landscape, 156 pages','Brustro',285,'B07RSS64BC','white','sketch','creative drawing design student minimalist travel'],
+['LEGO Flower Bouquet 10280 Building Kit for adults','LEGO',4438,'B08G4KJGG3','multi','flower','collector creative plants homebody decor puzzles'],
+['LEGO Creator Cherry Blossoms 40725 desk décor','LEGO',2887,'B0CFW1NHPC','pink','flower','collector creative plants decor homebody'],
+['boAt Stone 350 Bluetooth Speaker, 10W, IPX7 (Black)','boAt',1299,'B0CJRWP3YW','black','speaker','music homebody traveller travel techie'],
+['Noise ColorFit Ultra 4 Smartwatch, 1.96" AMOLED, BT Calling (Jet Black)','Noise',4999,'B0GXB8526M','black','watch','fit techie business smart watches wellness'],
+['Digitek LED-D6W RGB Portable Mini Video Light for reels & vlogging','Digitek',1149,'B0DR2VV5W2','multi','light','creator photography photographer techie creative'],
+['Atomic Habits — James Clear (paperback)','Penguin',539,'1847941834','gold','book','reader reading smart business student wellness'],
+['Bella Vita Luxury Men Perfume Gift Set, 4 × 20 ml','Bella Vita',549,'B09231NL5H','black','perfume','fragrance selfcare business'],
+['Bella Vita Luxury Women Perfume Gift Set, 4 × 20 ml','Bella Vita',459,'B09232XNTX','pink','perfume','fragrance selfcare'],
+['Exploding Kittens Original card game','Asmodee',1120,'B010TQY7A8','red','cards','games gamer smart homebody'],
+['Boldfit Yoga Mat, extra-thick NBR with carry strap (Black)','Boldfit',699,'B0BLSQPPKT','black','mat','fit yoga wellness'],
+['IRIS Ribbed Jar Candle Damask Rose, set of 2','IRIS',272,'B0CP7BY13G','pink','candle','homebody decor selfcare fragrance wellness'],
+['Hot Wheels 10 Cars Gift Pack, assorted die-cast','Hot Wheels',2540,'B000B6MKMO','multi','car','collector cars gamer'],
+['Fujifilm Instax Mini 12 Instant Camera (Pastel Blue)','Fujifilm',7499,'B0BWNZLQ69','blue','camera','photography photographer creative traveller travel creator'],
+['InstaCuppa French Press Coffee Maker, 600 ml stainless steel','InstaCuppa',1499,'B01GUXR8VO','silver','coffee','coffee foodie homebody business'],
+['Ugaoo Money Plant Marble with self-watering pot','Ugaoo',349,'B07FDC12N8','green','plant','plants plantparent homebody minimalist decor wellness'],
+['Kalimba Thumb Piano, 17 keys (Brown)','Kalimba',899,'B0CN32WPQ1','brown','kalimba','music creative homebody'],
+['REFULGIX 3D Moon Lamp, 15 cm, 7 colours, rechargeable','REFULGIX',499,'B09NRBHC8C','white','moon','decor homebody minimalist'],
+['Casio Vintage A158WA-1Q Digital Unisex Watch (Silver)','Casio',1893,'B000GAYQJ0','silver','watch','watches collector minimalist business'],
+['BCBESTCHESS Wooden Foldable Magnetic Chess Set, 12 × 12 in','BCBESTCHESS',1699,'B01AUWCRXU','brown','chess','smart games puzzles gamer'],
+['Wildcraft 28 L Laptop Backpack, 4 compartments (Black)','Wildcraft',1325,'B09LRBCXL2','black','bag','traveller travel student business'],
+['IRIS Glitter Fragrance Gift Set — diffuser, candles & potpourri','IRIS',1797,'B0BMVRBQ9J','gold','gift','fragrance decor homebody selfcare']
+].map((r,k)=>({id:r[3],n:r[0],b:r[1],p:r[2],a:r[3],c:r[4],i:r[5],t:r[6].split(' '),img:IMGS[r[3]]||amzImg(r[3]),k}));
+
+const COL={red:['#FF2B2B','#111'],pink:['#FF5AD9','#111'],blue:['#1E4BFF','#fff'],black:['#151515','#fff'],white:['#F4F1EA','#111'],green:['#19B35C','#111'],gold:['#FFC21A','#111'],brown:['#9A5B32','#fff'],silver:['#C9CED6','#111'],multi:['#FF6A13','#111']};
+const FILL={red:'#fff',pink:'#fff',blue:'#FFF02A',black:'#FF5AD9',white:'#1E4BFF',green:'#fff',gold:'#fff',brown:'#FFC21A',silver:'#fff',multi:'#fff'};
+const G=[
+{k:'01 Vibe',h:'Who are they?',c:[['creative','Creative'],['smart','Smart'],['reader','Reader'],['collector','Collector'],['gamer','Gamer'],['foodie','Foodie'],['fit','Fit'],['homebody','Homebody'],['traveller','Traveller'],['photographer','Photographer'],['plantparent','Plant parent'],['minimalist','Minimalist']]},
+{k:'02 Favourite colours',h:'Pick any',c:Object.keys(COL).map(x=>[x,x==='multi'?'Rainbow':x[0].toUpperCase()+x.slice(1)]),color:true},
+{k:'03 Field',h:'What do they do?',c:[['techie','Tech / IT'],['design','Design & art'],['business','Business'],['student','Student'],['creator','Content creator'],['wellness','Health & wellness']]},
+{k:'04 Hobbies & interests',h:'Things they love',c:[['music','Music'],['drawing','Drawing'],['reading','Reading'],['coffee','Coffee'],['games','Games'],['yoga','Yoga'],['photography','Photography'],['plants','Plants'],['fragrance','Fragrance'],['puzzles','Puzzles'],['travel','Travel'],['cars','Cars'],['watches','Watches'],['decor','Home décor'],['selfcare','Self-care']]}
+];
+const BUD=[[0,'Any budget'],[500,'Under ₹500'],[1000,'Under ₹1,000'],[2500,'Under ₹2,500'],[5000,'Under ₹5,000']];
+const OCC=[['xmas','Christmas'],['santa','Secret Santa'],['ny','New Year']];
+const LBL={};G.forEach(g=>g.c.forEach(([id,l])=>LBL[id]=l));
+
+const $=s=>document.querySelector(s), rail=$('#rail');
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const inr=v=>'₹'+v.toLocaleString('en-IN');
+const url=p=>'https://www.amazon.in/dp/'+p.a+'?tag='+TAG;
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S={sel:new Set(load('gf_sel',[])),bud:load('gf_bud',0),q:'',occ:load('gf_occ','xmas')};
+let wish=load('gf_wish',[]).filter(id=>P.some(p=>p.id===id)), recent=load('gf_recent',[]).filter(id=>P.some(p=>p.id===id));
+let list=[];
+const byId=id=>P.find(p=>p.id===id);
+const icon=(p,cls='ic')=>`<svg class="${cls}" viewBox="0 0 64 64" style="color:${COL[p.c][1]==='#fff'?'#fff':'#111'};--f:${FILL[p.c]}"><use href="#i-${p.i}"/></svg>`;
+const tileArt=p=>icon(p)+(p.img?`<img class="ph" src="${esc(p.img)}" alt="${esc(p.n)}" loading="lazy">`:'');
+const heartSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20Z"/></svg>';
+
+function compute(){
+  const sel=[...S.sel], q=S.q.trim().toLowerCase();
+  let r=P.filter(p=>(!S.bud||p.p<=S.bud)&&(!q||(p.n+' '+p.b+' '+p.t.join(' ')+' '+p.t.map(t=>LBL[t]||'').join(' ')).toLowerCase().includes(q)));
+  r=r.map(p=>({p,m:sel.filter(s=>p.t.includes(s)||p.c===s).length}));
+  if(sel.length){const hit=r.filter(x=>x.m>0); if(hit.length) r=hit;}
+  r.sort((a,b)=>b.m-a.m||a.p.p-b.p.p);
+  return r;
+}
+function chipsHTML(){
+  let h=`<div class="grp"><h3>00 Occasion <small>Secret Santa sets a ₹1,000 cap</small></h3><div class="chips">${OCC.map(([id,l])=>`<button class="chip" data-occ="${id}" aria-pressed="${S.occ===id}">${l}</button>`).join('')}</div></div>`;
+  h+=G.map(g=>`<div class="grp"><h3>${g.k} <small>${g.h}</small></h3><div class="chips">${g.c.map(([id,l])=>`<button class="chip" data-tag="${id}" aria-pressed="${S.sel.has(id)}">${g.color?`<span class="dot" style="background:${id==='multi'?'conic-gradient(#FF2B2B,#FFF02A,#19B35C,#1E4BFF,#FF5AD9,#FF2B2B)':COL[id][0]}"></span>`:''}${l}</button>`).join('')}</div></div>`).join('');
+  h+=`<div class="grp"><h3>05 Budget <small>Offer price on Amazon.in</small></h3><div class="chips">${BUD.map(([v,l])=>`<button class="chip" data-bud="${v}" aria-pressed="${S.bud===v}">${l}</button>`).join('')}</div></div>`;
+  $('#groups').innerHTML=h;
+  const n=compute().length; $('#okCount').textContent=n+(n===1?' gift':' gifts');
+}
+function renderHero(){
+  $('#occ').innerHTML=OCC.map(([id,l])=>`<button class="pill" data-occ="${id}" aria-pressed="${S.occ===id}">${l}</button>`).join('');
+  $('#heroT').textContent={xmas:'Gifts that get them.',santa:'Secret Santa, sorted.',ny:'New year, new favourite thing.'}[S.occ];
+  const chips=[...S.sel].map(id=>`<span class="pill">${esc(LBL[id]||id)}</span>`);
+  if(S.bud) chips.push(`<span class="pill">${esc(BUD.find(b=>b[0]===S.bud)[1])}</span>`);
+  if(S.q.trim()) chips.push(`<span class="pill">“${esc(S.q.trim())}”</span>`);
+  $('#sum').innerHTML=chips.length?chips.join(''):'<span class="none">No keywords yet — showing every gift. Tap Filters to describe your friend.</span>';
+  $('#cnt').textContent=list.length+(list.length===1?' gift':' gifts');
+}
+function renderCards(){
+  rail.querySelectorAll('.card,.end').forEach(e=>e.remove());
+  const sel=S.sel, tot=list.length;
+  const html=list.map(({p,m},k)=>{
+    const [bg]=COL[p.c], pct=sel.size?Math.round(m/sel.size*100):0, on=wish.includes(p.id);
+    const tags=[...p.t.filter(t=>sel.has(t)),...p.t.filter(t=>!sel.has(t))].slice(0,5).map(t=>`<span class="${sel.has(t)?'on':''}">${esc(LBL[t]||t)}</span>`).join('');
+    return `<article class="panel card" data-id="${p.id}" aria-label="${esc(p.n)}, ${inr(p.p)}">
+      <div class="tile" style="background:${bg}">${tileArt(p)}<span class="no">${String(k+1).padStart(2,'0')}/${tot}</span><span class="mt">${pct?pct+'% match':''}</span></div>
+      <div class="info"><span class="br">${esc(p.b)}</span><span class="nm">${esc(p.n)}</span>
+      <div class="tags">${tags}</div>
+      <div class="row"><span class="price">${inr(p.p)}</span>
+      <div class="acts"><button class="heart" data-heart="${p.id}" aria-pressed="${on}" aria-label="Save to wishlist">${heartSvg}</button><button class="open" data-open="${p.id}">Open</button></div></div></div>
+    </article>`}).join('');
+  rail.insertAdjacentHTML('beforeend',html+`<section class="panel end"><h2 class="disp">That's the list.</h2><p style="margin:0">Not feeling it? Change a few words and try again.</p><button id="endFind" style="background:#111;color:#fff">← Back to filters</button><button id="endWish" style="background:var(--pink);color:#fff">Open wishlist</button></section>`);
+}
+function refresh(){list=compute();renderHero();renderCards();updateBadge();save('gf_sel',[...S.sel]);save('gf_bud',S.bud);save('gf_occ',S.occ)}
+function go(el,smooth=true){if(!el)return;const x=el.offsetLeft-(rail.clientWidth-el.clientWidth)/2;rail.scrollTo({left:Math.max(0,x),behavior:smooth?'smooth':'auto'})}
+function panels(){return [...rail.querySelectorAll('.panel')]}
+function current(){const c=rail.scrollLeft+rail.clientWidth/2;let b=0,d=1e9;panels().forEach((p,i)=>{const m=Math.abs(p.offsetLeft+p.clientWidth/2-c);if(m<d){d=m;b=i}});return b}
+function step(n){const ps=panels();go(ps[Math.max(0,Math.min(ps.length-1,current()+n))])}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1600)}
+function updateBadge(){$('#cartCount').textContent=wish.length||''}
+function toggleWish(id){const i=wish.indexOf(id);if(i>-1){wish.splice(i,1);toast('Removed from wishlist')}else{wish.unshift(id);toast('Saved to wishlist ♥')}save('gf_wish',wish);updateBadge();document.querySelectorAll(`[data-heart="${id}"]`).forEach(b=>b.setAttribute('aria-pressed',wish.includes(id)))}
+function addRecent(id){recent=[id,...recent.filter(x=>x!==id)].slice(0,20);save('gf_recent',recent)}
+let lastFocus=null;
+function openP(id){
+  const p=byId(id);if(!p)return;const [bg]=COL[p.c];lastFocus=document.activeElement;
+  const matched=p.t.filter(t=>S.sel.has(t));
+  $('#pSheet').innerHTML=`<div class="grab"></div><div class="tile" style="background:${bg}">${tileArt(p)}<button class="x" data-close aria-label="Close">×</button></div>
+  <span class="pill" style="margin-top:14px">${esc(p.b)}</span><h3 id="pName">${esc(p.n)}</h3>
+  <div class="row" style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><span class="price">${inr(p.p)}</span><span style="font-size:13px;color:#6b7280">offer price seen ${SEEN}</span></div>
+  <div class="why"><b>${matched.length?'Why it fits':'Good for'}</b><div class="tags" style="max-height:none">${(matched.length?matched:p.t).map(t=>`<span class="${matched.length?'on':''}">${esc(LBL[t]||t)}</span>`).join('')}</div></div>
+  <div style="display:flex;gap:10px"><button class="heart" data-heart="${p.id}" aria-pressed="${wish.includes(p.id)}" aria-label="Save to wishlist" style="width:56px;height:56px">${heartSvg}</button>
+  <a class="buy" href="${url(p)}" target="_blank" rel="noopener sponsored nofollow" data-buy="${p.id}">Open on Amazon ↗</a></div>
+  <p class="disc">As an Amazon Associate I earn from qualifying purchases. Price and stock can change on Amazon.</p>`;
+  $('#pScrim').classList.add('show');$('#pSheet').querySelector('.buy').focus();
+}
+function closeAll(){document.querySelectorAll('.scrim').forEach(s=>s.classList.remove('show'));if(lastFocus)lastFocus.focus()}
+let tab='wish';
+function openMenu(t){tab=t||tab;lastFocus=document.activeElement;renderMenu();$('#mScrim').classList.add('show');$('#mSheet').querySelector('[aria-selected=true]').focus()}
+function renderMenu(){
+  const ids=tab==='wish'?wish:recent;
+  const rows=ids.map(byId).filter(Boolean).map(p=>`<div class="li"><span class="mini" style="background:${COL[p.c][0]}">${icon(p,'')}</span><button class="t" data-open="${p.id}">${esc(p.n)}</button><span class="p">${inr(p.p)}</span>${tab==='wish'?`<button class="rm" data-heart="${p.id}" aria-label="Remove from wishlist">×</button>`:''}</div>`).join('');
+  const total=tab==='wish'&&ids.length?`<p style="font:700 14px 'Space Mono';margin:4px 2px 12px">${ids.length} saved · ${inr(ids.map(byId).reduce((s,p)=>s+p.p,0))} total</p>`:'';
+  $('#mSheet').innerHTML=`<div class="grab"></div><div class="tabs" role="tablist"><button role="tab" data-tab="wish" aria-selected="${tab==='wish'}">Wishlist (${wish.length})</button><button role="tab" data-tab="recent" aria-selected="${tab==='recent'}">Recently opened (${recent.length})</button></div>${total}${rows||`<p class="empty">${tab==='wish'?'Tap the heart on any gift to save it here.':'Gifts you open on Amazon show up here.'}</p>`}${tab==='recent'&&recent.length?'<button data-clearrecent class="open" style="width:100%;margin-top:4px;background:#fff;color:#111;border:1.5px solid #e5e7eb">Clear recently opened</button>':''}<button data-close class="open" style="width:100%;margin-top:8px;background:#e7e8ec;color:#111">Close</button>`;
+}
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a,article');if(!t)return;
+  if(t.dataset.tag){const id=t.dataset.tag;S.sel.has(id)?S.sel.delete(id):S.sel.add(id);t.setAttribute('aria-pressed',S.sel.has(id));const n=compute().length;$('#okCount').textContent=n+(n===1?' gift':' gifts');return}
+  if(t.dataset.bud!==undefined){S.bud=+t.dataset.bud;chipsHTML();return}
+  if(t.dataset.occ){S.occ=t.dataset.occ;if(S.occ==='santa'&&(!S.bud||S.bud>1000))S.bud=1000;if(t.closest('#occ')){refresh()}chipsHTML();renderHero();return}
+  if(t.dataset.heart){e.stopPropagation();toggleWish(t.dataset.heart);if($('#mScrim').classList.contains('show'))renderMenu();return}
+  if(t.dataset.buy){addRecent(t.dataset.buy);toast('Saved to recently opened');return}
+  if(t.dataset.open){closeAll();openP(t.dataset.open);return}
+  if(t.dataset.tab){tab=t.dataset.tab;renderMenu();$('#mSheet').querySelector(`[data-tab="${tab}"]`).focus();return}
+  if(t.hasAttribute('data-close')){closeAll();return}
+  if(t.hasAttribute('data-clearrecent')){recent=[];save('gf_recent',recent);renderMenu();return}
+  if(t.matches('article.card')){openP(t.dataset.id);return}
+  const id=t.id;
+  if(id==='okBtn'){S.q=$('#q').value;refresh();go($('#home'))}
+  else if(id==='clearBtn'){S.sel.clear();S.bud=0;S.q='';$('#q').value='';chipsHTML()}
+  else if(id==='toFind'||id==='dFind'||id==='endFind'){go($('#find'))}
+  else if(id==='toGifts'){go(rail.querySelector('.card'))}
+  else if(id==='dNext'){step(1)}
+  else if(id==='dLucky'){const c=rail.querySelectorAll('.card');if(c.length){const el=c[Math.floor(Math.random()*c.length)];go(el);setTimeout(()=>openP(el.dataset.id),450)}}
+  else if(id==='dWish'||id==='endWish'){openMenu('wish')}
+  else if(id==='cartBtn'){openMenu(tab)}
+});
+document.querySelectorAll('.scrim').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeAll()}));
+$('#q').addEventListener('input',e=>{S.q=e.target.value;const n=compute().length;$('#okCount').textContent=n+(n===1?' gift':' gifts')});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('#okBtn').click()}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')return closeAll();
+  if(document.querySelector('.scrim.show')||e.target.matches('input'))return;
+  if(e.key==='ArrowRight'){e.preventDefault();step(1)} else if(e.key==='ArrowLeft'){e.preventDefault();step(-1)}
+});
+rail.addEventListener('wheel',e=>{if(e.target.closest('.scrolly'))return;if(Math.abs(e.deltaY)>Math.abs(e.deltaX)){rail.scrollLeft+=e.deltaY;e.preventDefault()}},{passive:false});
+// a photo that can't load (or comes back as Amazon's 1px placeholder) is removed, so the sticker icon shows
+document.addEventListener('error',e=>{if(e.target.matches&&e.target.matches('img.ph'))e.target.remove()},true);
+document.addEventListener('load',e=>{const t=e.target;if(t.matches&&t.matches('img.ph')&&t.naturalWidth<20)t.remove()},true);
+chipsHTML();refresh();
+requestAnimationFrame(()=>go($('#home'),false));
+window.addEventListener('load',()=>go($('#home'),false));
+}
+</script>
+</body>
+</html>
